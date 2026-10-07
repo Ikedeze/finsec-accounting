@@ -37,3 +37,12 @@ target/
 
 # jpackage output folder
 dist/
+
+# Local environment variables and logs
+.env
+*.log
+*.tmp
+
+# Operating system files
+Thumbs.db
+.DS_Store

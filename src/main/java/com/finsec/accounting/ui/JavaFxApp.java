@@ -154,6 +154,20 @@ public class JavaFxApp extends Application {
         });
     }
 
+    @Override
+    public void stop() throws Exception {
+        super.stop();
+
+        // 1. Gracefully close Spring Boot context if active
+        if (MainLauncher.springContext != null && MainLauncher.springContext.isRunning()) {
+            MainLauncher.springContext.close();
+        }
+
+        // 2. Exit JavaFX platform & force exit all remaining background threads
+        Platform.exit();
+        System.exit(0);
+    }
+
     public static void main(String[] args) {
         launch(args);
     }
