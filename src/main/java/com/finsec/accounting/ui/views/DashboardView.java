@@ -4,11 +4,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finsec.accounting.dto.TransactionSummaryDTO;
 import com.finsec.accounting.model.Organization;
 import com.finsec.accounting.model.Transaction;
+import com.finsec.accounting.ui.app.JavaFxApp;
 import com.finsec.accounting.ui.client.ApiClient;
 import com.finsec.accounting.ui.components.BulkTransactionModal;
+import com.finsec.accounting.ui.components.ExportPanel;
 import com.finsec.accounting.ui.components.SummaryCard;
 import com.finsec.accounting.ui.components.TransactionModal;
 
+import com.finsec.accounting.ui.state.UserSession;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -149,7 +152,7 @@ public class DashboardView {
                 filterBtn, clearBtn, refreshBtn
         );
 
-        HBox exportPanel = createExportPanel();
+        ExportPanel exportPanel = new ExportPanel(apiClient, startDatePicker, endDatePicker);
 
         // 3. Summary Cards Row
         HBox cardsRow = new HBox(15);
@@ -375,76 +378,76 @@ public class DashboardView {
         });
     }
 
-    private HBox createExportPanel() {
-        HBox exportBox = new HBox(10);
-        exportBox.setStyle("-fx-padding: 15; -fx-background-color: #e8f4f8; -fx-border-color: #b8daff; -fx-border-radius: 5;");
-        exportBox.setAlignment(Pos.CENTER_LEFT);
-
-        Label title = new Label("Export Reports:");
-        title.setStyle("-fx-font-weight: bold; -fx-text-fill: #0c5460;");
-
-        // Dropdown for Report Type
-        ComboBox<String> reportTypeCombo = new ComboBox<>();
-        reportTypeCombo.getItems().addAll("Comprehensive Ledger", "Monthly Summary", "Category Breakdown");
-        reportTypeCombo.setValue("Monthly Summary"); // Default selection
-
-        // Export Button
-        Button btnExport = new Button("Download Excel");
-        btnExport.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold;");
-
-        btnExport.setOnAction(e -> {
-            String activeOrgId = UserSession.getInstance().getActiveOrganizationId();
-
-            if (activeOrgId == null || activeOrgId.isBlank()) {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Missing Organization");
-                alert.setHeaderText(null);
-                alert.setContentText("Please select or log into an Organization before exporting.");
-                alert.showAndWait();
-                return;
-            }
-
-            // Open File Chooser so user can pick where to save it
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Save Excel Report");
-            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel Files", "*.xlsx"));
-            fileChooser.setInitialFileName(reportTypeCombo.getValue().replace(" ", "_") + ".xlsx");
-
-            File file = fileChooser.showSaveDialog(exportBox.getScene().getWindow());
-
-            if (file != null) {
-                try {
-                    // Pulls dates from the main date filters above it
-                    apiClient.downloadExcelReport(
-                            reportTypeCombo.getValue(),
-                            startDatePicker.getValue(),
-                            endDatePicker.getValue(),
-                            activeOrgId,
-                            file
-                    );
-
-                    // Show success message
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.setTitle("Success");
-                    alert.setHeaderText(null);
-                    alert.setContentText("Report saved successfully to:\n" + file.getAbsolutePath());
-                    alert.showAndWait();
-
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setTitle("Error");
-                    alert.setHeaderText("Failed to generate report");
-                    alert.setContentText(ex.getMessage());
-                    alert.showAndWait();
-                }
-            }
-        });
-
-        // Notice we are binding this to the main startDatePicker and endDatePicker for consistency
-        exportBox.getChildren().addAll(title, new Label("Selected Dates Above -> Format:"), reportTypeCombo, btnExport);
-        return exportBox;
-    }
+//    private HBox createExportPanel() {
+//        HBox exportBox = new HBox(10);
+//        exportBox.setStyle("-fx-padding: 15; -fx-background-color: #e8f4f8; -fx-border-color: #b8daff; -fx-border-radius: 5;");
+//        exportBox.setAlignment(Pos.CENTER_LEFT);
+//
+//        Label title = new Label("Export Reports:");
+//        title.setStyle("-fx-font-weight: bold; -fx-text-fill: #0c5460;");
+//
+//        // Dropdown for Report Type
+//        ComboBox<String> reportTypeCombo = new ComboBox<>();
+//        reportTypeCombo.getItems().addAll("Comprehensive Ledger", "Monthly Summary", "Category Breakdown", "Annual Financial Report");
+//        reportTypeCombo.setValue("Monthly Summary"); // Default selection
+//
+//        // Export Button
+//        Button btnExport = new Button("Download Excel");
+//        btnExport.setStyle("-fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold;");
+//
+//        btnExport.setOnAction(e -> {
+//            String activeOrgId = UserSession.getInstance().getActiveOrganizationId();
+//
+//            if (activeOrgId == null || activeOrgId.isBlank()) {
+//                Alert alert = new Alert(Alert.AlertType.WARNING);
+//                alert.setTitle("Missing Organization");
+//                alert.setHeaderText(null);
+//                alert.setContentText("Please select or log into an Organization before exporting.");
+//                alert.showAndWait();
+//                return;
+//            }
+//
+//            // Open File Chooser so user can pick where to save it
+//            FileChooser fileChooser = new FileChooser();
+//            fileChooser.setTitle("Save Excel Report");
+//            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel Files", "*.xlsx"));
+//            fileChooser.setInitialFileName(reportTypeCombo.getValue().replace(" ", "_") + ".xlsx");
+//
+//            File file = fileChooser.showSaveDialog(exportBox.getScene().getWindow());
+//
+//            if (file != null) {
+//                try {
+//                    // Pulls dates from the main date filters above it
+//                    apiClient.downloadExcelReport(
+//                            reportTypeCombo.getValue(),
+//                            startDatePicker.getValue(),
+//                            endDatePicker.getValue(),
+//                            activeOrgId,
+//                            file
+//                    );
+//
+//                    // Show success message
+//                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+//                    alert.setTitle("Success");
+//                    alert.setHeaderText(null);
+//                    alert.setContentText("Report saved successfully to:\n" + file.getAbsolutePath());
+//                    alert.showAndWait();
+//
+//                } catch (Exception ex) {
+//                    ex.printStackTrace();
+//                    Alert alert = new Alert(Alert.AlertType.ERROR);
+//                    alert.setTitle("Error");
+//                    alert.setHeaderText("Failed to generate report");
+//                    alert.setContentText(ex.getMessage());
+//                    alert.showAndWait();
+//                }
+//            }
+//        });
+//
+//        // Notice we are binding this to the main startDatePicker and endDatePicker for consistency
+//        exportBox.getChildren().addAll(title, new Label("Selected Dates Above -> Format:"), reportTypeCombo, btnExport);
+//        return exportBox;
+//    }
 
     private void updateButtonStates(boolean hasActiveOrg, Button... buttons) {
         for (Button btn : buttons) {
